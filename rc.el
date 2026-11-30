@@ -25,6 +25,14 @@
     (rc/require theme-package)
     (load-theme theme t)))
 
+(defun rc/require-theme (theme)
+  (let ((theme-package (->> theme
+                            (symbol-name)
+                            (funcall (-flip #'concat) "-theme")
+                            (intern))))
+    (rc/require theme-package)
+    (load-theme theme t)))
+
 (rc/require 'dash)
 (require 'dash)
 

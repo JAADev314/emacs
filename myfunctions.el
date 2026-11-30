@@ -8,7 +8,8 @@
   (interactive)
   (beginning-of-line)
   (set-mark-command nil)
-  (end-of-line))
+  (end-of-line)
+  (forward-char))
 
 (defun duplicate-and-move-down ()
   "Duplicate current line"

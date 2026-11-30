@@ -1,8 +1,15 @@
 ;;; -*- lexical-binding: t; -*-
-(require 'package)
 
+;; configuration config ---------------------------------------
+(require 'package)
+(unless (package-installed-p 'use-package)
+  (package-install 'use-package))
+
+(require 'use-package)
+(setq use-package-always-ensure t)
 (dolist (archive '(("melpa" . "https://melpa.org/packages/")
 		   ("org" . "https://orgmode.org/elpa/")
+		   ("melpa-stable" . "https://stable.melpa.org/packages/")
 		   ))
   (add-to-list 'package-archives archive))
 
@@ -22,25 +29,28 @@
 
 (package-initialize)
 
-;; visuals
+;; visuals --------------------------------------------------
 (setq visible-bell 1
-      display-line-numbers-type 'relative
+;;      display-line-numbers-type 'relative
       inhibit-splash-screen t)
 (tool-bar-mode 0)
 (menu-bar-mode 0)
+(scroll-bar-mode 0)
 (global-display-line-numbers-mode)
-(ido-mode 1)
-(ido-everywhere 1)
 
-(set-face-attribute 'line-number-current-line nil
-		    :background nil
-		    :foreground "#8ac6f2"
-		    :weight 'bold)
+(use-package modus-themes)
+(modus-themes-load-theme 'modus-vivendi-tinted)
 
-(set-face-attribute 'cursor nil
-		    :background "light gray")
 
-(load-theme 'wombat)
+;; ------------------------------------------------------------
+(use-package swiper)
+(use-package ivy
+  :diminish
+  :bind (("C-s" . swiper))
+  :config (ivy-mode 1))
+
+(use-package counsel)
+
 
 ;; move-text
 (rc/require 'move-text)
@@ -54,7 +64,7 @@
 (global-set-key (kbd "C-<") 'mc/mark-previous-like-this)
 (global-set-key (kbd "C-c C-<") 'mc/mark-all-like-this)
 
-;; windows
+;; emacs' windows
 (rc/require 'ace-window)
 (global-set-key (kbd "M-o") #'ace-window)
 
@@ -71,20 +81,26 @@
 ;; org-mode
 (rc/require 'org)
 (rc/require 'org-bullets)
-(rc/require 'visual-fill-column)
-        
-
+(setq org-startup-indented t)
 (defun org-setup ()
-  (setq org-bullets-bullet-list '("◉" "○" "△" "◇" "⬡" "▪")) ;; see EOF for other possible characters
+  (setq org-bullets-bullet-list '("◉" "○" "△" "◇" "⬡" "▪")) ;; see below for other possible characters
   (setq org-ellipsis " ▾")
-  (setq visual-fill-column-width 100)
-  (setq visual-fill-column-center-text t)
+  (setq org-hide-emphasis-markers t)
   (org-bullets-mode 1)
-  (visual-fil-column-mode 1) ;; padding left and right
-  (visual-line-mode 1) ;; word wrap
   )
-
-
 (add-hook 'org-mode-hook #'org-setup)
+    ;; ● ○ ◉ ◎ ◌ ◍ ⦿ ⊙ ⊚ | ▲ △ ▼ ▽ ◀ ◁ ▶ ▷ ◢ ◣ | ◆ ◇ ◈ ◊ ⬖ ⬗ | ■ □ ▪ ▫ ▣ ▤ ▥ ▦ | ⬟ ⬠ ⬡ ⬢ | ✦ ✧ ✶ ✳ ✴ ✺ ✹ ❖
 
-;; ● ○ ◉ ◎ ◌ ◍ ⦿ ⊙ ⊚ | ▲ △ ▼ ▽ ◀ ◁ ▶ ▷ ◢ ◣ | ◆ ◇ ◈ ◊ ⬖ ⬗ | ■ □ ▪ ▫ ▣ ▤ ▥ ▦ | ⬟ ⬠ ⬡ ⬢ | ✦ ✧ ✶ ✳ ✴ ✺ ✹ ❖
+;; lsp
+(use-package lsp-mode
+  :commands (lsp lsp-deferred))
+
+;;magit
+(rc/require 'magit)
+(global-set-key (kbd "C-c g") 'magit)
+
+;; misc
+(global-set-key (kbd "C-c c") #'compile)
+(global-set-key (kbd "M-<f11>") #'toggle-frame-fullscreen)
+(rc/require 'markdown-mode)
+(add-hook 'markdown-mode-hook 'markdown-mode)
